@@ -35,6 +35,12 @@ struct ContentView: View {
                 .tabItem {
                     Label("Planner", systemImage: "checklist")
                 }
+
+            DiscountsView()
+                .tag(AppTab.discounts)
+                .tabItem {
+                    Label("Discounts", systemImage: "ticket.fill")
+                }
         }
         .tint(ParkTheme.moss)
         .toolbarBackground(.visible, for: .tabBar)

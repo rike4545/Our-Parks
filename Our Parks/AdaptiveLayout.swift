@@ -11,6 +11,7 @@ enum AppTab: Hashable {
     case home
     case parks
     case planner
+    case discounts
 }
 
 struct CenteredContent<Content: View>: View {
