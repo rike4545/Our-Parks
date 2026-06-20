@@ -113,27 +113,6 @@ struct VisitPlannerView: View {
             .buttonStyle(HeroButtonStyle(fill: ParkTheme.rust, foreground: .white))
 
             AdMobBannerSection()
-
-            Link(destination: URL(string: "https://ourparks.org/contact")!) {
-                Label("Contact the movement", systemImage: "paperplane.fill")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(HeroButtonStyle(fill: ParkTheme.ink, foreground: .white))
-
-            Link(destination: campaign.saveUSFSURL) {
-                Label("Open SaveUSFS", systemImage: "pine.tree.fill")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(HeroButtonStyle(fill: ParkTheme.rust, foreground: .white))
-
-            Link(destination: campaign.facebookURL) {
-                Label("Open Facebook", systemImage: "f.cursive.circle.fill")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(HeroButtonStyle(fill: ParkTheme.moss, foreground: .white))
         }
     }
 }
@@ -246,7 +225,7 @@ struct PlannerDestinationCard: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            RemoteParkImage(url: park.imageURL, colors: park.colors)
+            ParkLandscapeArt(colors: park.colors, symbol: park.symbol)
                 .frame(width: 92, height: 92)
                 .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
 
@@ -349,19 +328,12 @@ struct ChecklistRow: View {
 struct PlannerHero: View {
     let progress: Double
     let parkName: String?
-    private let logoURL = CampaignContent.current.logoURL
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            AsyncImage(url: logoURL) { image in
-                image
-                    .resizable()
-                    .scaledToFit()
-            } placeholder: {
-                ProgressView()
-                    .tint(ParkTheme.moss)
-            }
+            BrandMark()
             .frame(width: 84, height: 84)
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
 
             Text("Responsible trips start before you arrive.")
                 .font(.system(.title2, design: .rounded, weight: .bold))

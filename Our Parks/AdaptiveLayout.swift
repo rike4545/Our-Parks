@@ -24,12 +24,9 @@ struct CenteredContent<Content: View>: View {
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 0) {
-            Spacer(minLength: 0)
-            content()
-                .frame(maxWidth: maxWidth, alignment: .leading)
-            Spacer(minLength: 0)
-        }
+        content()
+            .frame(maxWidth: maxWidth, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .center)
         .frame(maxWidth: .infinity, alignment: .top)
     }
 }
