@@ -10,7 +10,7 @@ import Foundation
 @Observable
 final class SavedParksStore {
     private static let storageKey = "saved_park_ids"
-    private let userDefaults: UserDefaults
+    @ObservationIgnored private let userDefaults: UserDefaults
     var savedParkIDs: Set<String>
 
     var savedCount: Int { savedParkIDs.count }
@@ -50,7 +50,7 @@ final class TripPlanStore {
         static let notes = "trip_plan_notes"
     }
 
-    private let userDefaults: UserDefaults
+    @ObservationIgnored private let userDefaults: UserDefaults
     var selectedParkID: String?
     var targetDate: Date
     var notes: String

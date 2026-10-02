@@ -8,89 +8,103 @@
 import SwiftUI
 
 struct VisitPlannerView: View {
-    let savedParks: SavedParksStore
-    let tripPlan: TripPlanStore
+    @Environment(SavedParksStore.self) private var savedParks
+    @Environment(TripPlanStore.self) private var tripPlan
+    @Environment(EasterEggStore.self) private var eggs
     @State private var checklist = VisitChecklistStore()
+    @State private var isWide = false
+    @State private var isConfirmingReset = false
+    @State private var rainingEmoji: String?
     private let campaign = CampaignContent.current
     private let parks = CampaignContent.current.directoryParks
 
+    private var isChecklistComplete: Bool { checklist.progress >= 1 }
+    private var isElectionDayTrip: Bool { ElectionDay.isElectionDay(tripPlan.targetDate) }
+
     var body: some View {
         NavigationStack {
-            GeometryReader { proxy in
-                let isWide = proxy.size.width >= 900
-
-                ScrollView {
-                    CenteredContent(maxWidth: isWide ? 1100 : 760) {
-                        if isWide {
-                            HStack(alignment: .top, spacing: 20) {
-                                VStack(alignment: .leading, spacing: 20) {
-                                    PlannerHero(
-                                        progress: checklist.progress,
-                                        parkName: tripPlan.selectedPark(from: parks)?.name
-                                    )
-
-                                    if let selectedPark = tripPlan.selectedPark(from: parks) {
-                                        PlannerDestinationCard(
-                                            park: selectedPark,
-                                            clearSelection: { tripPlan.updateSelectedParkID(nil) }
-                                        )
-                                    }
-
-                                    TripPlanCard(
-                                        parks: parks,
-                                        savedParks: savedParks.savedParks(from: parks),
-                                        selectedParkID: tripPlan.selectedParkID,
-                                        targetDate: tripPlan.targetDate,
-                                        notes: tripPlan.notes,
-                                        onParkChanged: tripPlan.updateSelectedParkID,
-                                        onDateChanged: tripPlan.updateDate,
-                                        onNotesChanged: tripPlan.updateNotes,
-                                        onClearNotes: tripPlan.clearNotes
-                                    )
-                                }
+            ScrollView {
+                CenteredContent(maxWidth: isWide ? 1100 : 760) {
+                    if isWide {
+                        HStack(alignment: .top, spacing: 20) {
+                            plannerMainColumn
                                 .frame(maxWidth: .infinity, alignment: .top)
 
-                                VStack(alignment: .leading, spacing: 20) {
-                                    plannerSupportColumn
-                                }
+                            plannerSupportColumn
                                 .frame(maxWidth: .infinity, alignment: .top)
-                            }
-                            .padding(20)
-                        } else {
-                            VStack(alignment: .leading, spacing: 20) {
-                                PlannerHero(
-                                    progress: checklist.progress,
-                                    parkName: tripPlan.selectedPark(from: parks)?.name
-                                )
-
-                                if let selectedPark = tripPlan.selectedPark(from: parks) {
-                                    PlannerDestinationCard(
-                                        park: selectedPark,
-                                        clearSelection: { tripPlan.updateSelectedParkID(nil) }
-                                    )
-                                }
-
-                                TripPlanCard(
-                                    parks: parks,
-                                    savedParks: savedParks.savedParks(from: parks),
-                                    selectedParkID: tripPlan.selectedParkID,
-                                    targetDate: tripPlan.targetDate,
-                                    notes: tripPlan.notes,
-                                    onParkChanged: tripPlan.updateSelectedParkID,
-                                    onDateChanged: tripPlan.updateDate,
-                                    onNotesChanged: tripPlan.updateNotes,
-                                    onClearNotes: tripPlan.clearNotes
-                                )
-
-                                plannerSupportColumn
-                            }
-                            .padding(20)
                         }
+                        .padding(20)
+                    } else {
+                        VStack(alignment: .leading, spacing: 20) {
+                            plannerMainColumn
+                            plannerSupportColumn
+                        }
+                        .padding(20)
                     }
                 }
+                .animation(.smooth, value: isElectionDayTrip)
+                .animation(.smooth, value: isChecklistComplete)
+            }
+            .onGeometryChange(for: Bool.self) { proxy in
+                proxy.size.width >= 900
+            } action: { newValue in
+                isWide = newValue
             }
             .background(ParkTheme.background.ignoresSafeArea())
             .navigationTitle("Visit Planner")
+            .toolbarMinimizeBehavior(.onScrollDown, for: .navigationBar)
+            .confirmationDialog("Reset your checklist?", isPresented: $isConfirmingReset, titleVisibility: .visible) {
+                Button("Reset Checklist", role: .destructive) {
+                    checklist.reset()
+                }
+            } message: {
+                Text("Every item will be marked as not done so you can prep for your next trip.")
+            }
+            .onChange(of: isElectionDayTrip, initial: true) { _, isElectionDay in
+                guard isElectionDay, eggs.discover(.electionDay) else { return }
+                rainingEmoji = CivicPartner.rockTheVote.emoji
+            }
+            .onChange(of: isChecklistComplete) { _, isComplete in
+                guard isComplete, eggs.discover(.checklistBonus) else { return }
+                rainingEmoji = CivicPartner.pizzaToThePolls.emoji
+            }
+            .sensoryFeedback(.success, trigger: isChecklistComplete) { _, isComplete in
+                isComplete
+            }
+        }
+        .emojiRain($rainingEmoji)
+    }
+
+    private var plannerMainColumn: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            PlannerHero(
+                progress: checklist.progress,
+                parkName: tripPlan.selectedPark(from: parks)?.name
+            )
+
+            if let selectedPark = tripPlan.selectedPark(from: parks) {
+                PlannerDestinationCard(
+                    park: selectedPark,
+                    clearSelection: { tripPlan.updateSelectedParkID(nil) }
+                )
+            }
+
+            if isElectionDayTrip {
+                ElectionDayTripCard()
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
+
+            TripPlanCard(
+                parks: parks,
+                savedParks: savedParks.savedParks(from: parks),
+                selectedParkID: tripPlan.selectedParkID,
+                targetDate: tripPlan.targetDate,
+                notes: tripPlan.notes,
+                onParkChanged: tripPlan.updateSelectedParkID,
+                onDateChanged: tripPlan.updateDate,
+                onNotesChanged: tripPlan.updateNotes,
+                onClearNotes: tripPlan.clearNotes
+            )
         }
     }
 
@@ -107,10 +121,16 @@ struct VisitPlannerView: View {
                 }
             }
 
+            if isChecklistComplete {
+                CivicPartnerCard(partner: .rockTheVote, headline: "Bonus item: make a voting plan")
+                    .transition(.scale(scale: 0.94).combined(with: .opacity))
+            }
+
             Button("Reset Checklist") {
-                checklist.reset()
+                isConfirmingReset = true
             }
             .buttonStyle(HeroButtonStyle(fill: ParkTheme.rust, foreground: .white))
+            .disabled(checklist.progress == 0)
 
             AdMobBannerSection()
 
@@ -138,6 +158,55 @@ struct VisitPlannerView: View {
     }
 }
 
+/// Shown when the planned trip lands on Election Day.
+struct ElectionDayTripCard: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 10) {
+                Text("🗳️").font(.largeTitle)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("That’s Election Day!")
+                        .font(.system(.title3, design: .rounded, weight: .black))
+                    Text("Vote first, hike after. The parks will wait for you.")
+                        .font(.subheadline)
+                        .opacity(0.85)
+                }
+            }
+
+            GlassEffectContainer(spacing: 10) {
+                HStack(spacing: 10) {
+                    Link(destination: CivicPartner.rockTheVote.secondaryActions[0].url) {
+                        Label("Am I registered?", systemImage: "checkmark.seal.fill")
+                            .font(.subheadline.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                    }
+                    .glassEffect(.regular.tint(CivicPartner.rockTheVote.colors[0]).interactive(), in: .capsule)
+
+                    Link(destination: CivicPartner.pizzaToThePolls.primaryAction.url) {
+                        Label("Long line? 🍕", systemImage: "takeoutbag.and.cup.and.straw.fill")
+                            .font(.subheadline.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                    }
+                    .glassEffect(.regular.tint(CivicPartner.pizzaToThePolls.colors[0]).interactive(), in: .capsule)
+                }
+            }
+        }
+        .foregroundStyle(.white)
+        .padding(18)
+        .background(
+            LinearGradient(
+                colors: [CivicPartner.rockTheVote.colors[0], ParkTheme.moss],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            ),
+            in: RoundedRectangle(cornerRadius: 26, style: .continuous)
+        )
+    }
+}
+
 struct TripPlanCard: View {
     let parks: [ParkDirectoryEntry]
     let savedParks: [ParkDirectoryEntry]
@@ -154,7 +223,7 @@ struct TripPlanCard: View {
             SectionHeader(eyebrow: "Trip Plan", title: "Pick a park and keep field notes")
 
             if savedParks.isEmpty == false {
-                ScrollView(.horizontal, showsIndicators: false) {
+                ScrollView(.horizontal) {
                     HStack(spacing: 10) {
                         ForEach(savedParks) { park in
                             Button(action: { onParkChanged(park.stableID) }) {
@@ -174,6 +243,7 @@ struct TripPlanCard: View {
                     }
                     .padding(.vertical, 2)
                 }
+                .scrollIndicators(.hidden)
             }
 
             Picker("Park", selection: Binding(
@@ -291,10 +361,12 @@ struct ProgressCard: View {
                         .trim(from: 0, to: progress)
                         .stroke(ParkTheme.moss, style: StrokeStyle(lineWidth: 10, lineCap: .round))
                         .rotationEffect(.degrees(-90))
+                        .animation(.smooth, value: progress)
 
                     Text("\(Int(progress * 100))%")
                         .font(.headline.weight(.heavy))
                         .foregroundStyle(ParkTheme.ink)
+                        .contentTransition(.numericText(value: progress))
                 }
                 .frame(width: 74, height: 74)
 
@@ -402,11 +474,14 @@ struct PlannerPill: View {
             .font(.caption.weight(.semibold))
             .padding(.horizontal, 10)
             .padding(.vertical, 8)
-            .background(Color.white.opacity(0.7), in: Capsule())
             .foregroundStyle(ParkTheme.ink)
+            .glassEffect(.regular, in: .capsule)
     }
 }
 
 #Preview {
-    VisitPlannerView(savedParks: SavedParksStore(), tripPlan: TripPlanStore())
+    VisitPlannerView()
+        .environment(SavedParksStore())
+        .environment(TripPlanStore())
+        .environment(EasterEggStore())
 }

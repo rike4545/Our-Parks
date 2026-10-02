@@ -8,40 +8,33 @@
 import SwiftUI
 
 struct ContentView: View {
-    @State private var savedParks = SavedParksStore()
-    @State private var tripPlan = TripPlanStore()
     @State private var selectedTab: AppTab = .home
 
     var body: some View {
         TabView(selection: $selectedTab) {
-            HomeView()
-                .tag(AppTab.home)
-                .tabItem {
-                    Label("Home", systemImage: "house.fill")
-                }
+            Tab("Home", systemImage: "house.fill", value: .home) {
+                HomeView()
+            }
 
-            ParksDirectoryView(
-                savedParks: savedParks,
-                tripPlan: tripPlan,
-                showPlanner: { selectedTab = .planner }
-            )
-                .tag(AppTab.parks)
-                .tabItem {
-                    Label("Parks", systemImage: "map.fill")
-                }
+            Tab("Parks", systemImage: "map.fill", value: .parks) {
+                ParksDirectoryView(showPlanner: { selectedTab = .planner })
+            }
 
-            VisitPlannerView(savedParks: savedParks, tripPlan: tripPlan)
-                .tag(AppTab.planner)
-                .tabItem {
-                    Label("Planner", systemImage: "checklist")
-                }
+            Tab("Planner", systemImage: "checklist", value: .planner) {
+                VisitPlannerView()
+            }
         }
+        .tabBarMinimizeBehavior(.onScrollDown)
         .tint(ParkTheme.moss)
-        .toolbarBackground(.visible, for: .tabBar)
-        .toolbarBackground(Color.white.opacity(0.95), for: .tabBar)
+        // The palette is hand-tuned for light backgrounds; keep system controls
+        // (DatePicker, TextEditor) legible until a dark palette exists.
+        .preferredColorScheme(.light)
     }
 }
 
 #Preview {
     ContentView()
+        .environment(SavedParksStore())
+        .environment(TripPlanStore())
+        .environment(EasterEggStore())
 }
