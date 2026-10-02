@@ -9,6 +9,7 @@ import SwiftUI
 
 struct HeroSection: View {
     let campaign: CampaignContent
+    var onLogoTapped: () -> Void = {}
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -23,6 +24,9 @@ struct HeroSection: View {
                 }
                 .frame(width: 58, height: 58)
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .contentShape(.rect(cornerRadius: 16))
+                .onTapGesture(perform: onLogoTapped)
+                .accessibilityLabel("Our Parks logo")
 
                 Text("OUR PARKS")
                     .font(.caption.weight(.bold))
@@ -35,8 +39,8 @@ struct HeroSection: View {
                     .font(.caption.weight(.semibold))
                     .padding(.horizontal, 10)
                     .padding(.vertical, 7)
-                    .background(Color.white.opacity(0.72), in: Capsule())
                     .foregroundStyle(ParkTheme.ink)
+                    .glassEffect(.regular, in: .capsule)
             }
 
             Text(campaign.title)
@@ -52,10 +56,12 @@ struct HeroSection: View {
                 .font(.body)
                 .foregroundStyle(ParkTheme.ink.opacity(0.72))
 
-            HStack(spacing: 10) {
-                MetricPill(value: "6", label: "practices")
-                MetricPill(value: "3", label: "tabs")
-                MetricPill(value: "311M+", label: "visits")
+            GlassEffectContainer(spacing: 10) {
+                HStack(spacing: 10) {
+                    MetricPill(value: "6", label: "practices")
+                    MetricPill(value: "3", label: "tabs")
+                    MetricPill(value: "311M+", label: "visits")
+                }
             }
 
             HStack(spacing: 12) {
@@ -101,6 +107,7 @@ struct HeroSection: View {
                     .foregroundStyle(ParkTheme.moss.opacity(0.18))
                     .padding(24)
             }
+            .accessibilityHidden(true)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 32, style: .continuous)
@@ -156,8 +163,8 @@ struct FeaturedParksSection: View {
         VStack(alignment: .leading, spacing: 14) {
             SectionHeader(eyebrow: "Explore", title: "Featured parks from the movement")
 
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 14) {
+            ScrollView(.horizontal) {
+                LazyHStack(spacing: 14) {
                     ForEach(parks) { park in
                         VStack(alignment: .leading, spacing: 18) {
                             Spacer()
@@ -192,12 +199,16 @@ struct FeaturedParksSection: View {
                                 .padding(14)
                         }
                         .shadow(color: Color.black.opacity(0.12), radius: 18, y: 10)
+                        .accessibilityElement(children: .combine)
                     }
                 }
+                .scrollTargetLayout()
                 .padding(.vertical, 4)
                 .padding(.leading, 2)
                 .padding(.trailing, 20)
             }
+            .scrollIndicators(.hidden)
+            .scrollTargetBehavior(.viewAligned)
         }
     }
 }
@@ -530,7 +541,8 @@ struct MetricPill: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
-        .background(Color.white.opacity(0.68), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .glassEffect(.regular.tint(.white.opacity(0.35)), in: .rect(cornerRadius: 16))
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -586,12 +598,19 @@ struct RemoteParkImage: View {
                 endPoint: .bottom
             )
         }
+        .accessibilityHidden(true)
     }
 }
 
 struct HeroButtonStyle: ButtonStyle {
     let fill: Color
     let foreground: Color
+    @Environment(\.isEnabled) private var isEnabled
+
+    init(fill: Color, foreground: Color) {
+        self.fill = fill
+        self.foreground = foreground
+    }
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -599,5 +618,9 @@ struct HeroButtonStyle: ButtonStyle {
             .padding(.horizontal, 16)
             .background(fill.opacity(configuration.isPressed ? 0.82 : 1), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .foregroundStyle(foreground)
+            .opacity(isEnabled ? 1 : 0.5)
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .animation(.snappy(duration: 0.2), value: configuration.isPressed)
+            .contentShape(.rect(cornerRadius: 18))
     }
 }

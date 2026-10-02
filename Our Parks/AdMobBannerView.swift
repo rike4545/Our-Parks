@@ -6,6 +6,7 @@
 //
 
 import GoogleMobileAds
+import OSLog
 import SwiftUI
 import UIKit
 
@@ -60,8 +61,10 @@ private struct AdaptiveBannerView: UIViewControllerRepresentable {
     final class Coordinator: NSObject, BannerViewDelegate {
         func bannerViewDidReceiveAd(_ bannerView: BannerView) {}
 
+        private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "OurParks", category: "AdMob")
+
         func bannerView(_ bannerView: BannerView, didFailToReceiveAdWithError error: any Error) {
-            print("AdMob banner failed to load: \(error.localizedDescription)")
+            logger.error("Banner failed to load: \(error.localizedDescription, privacy: .public)")
         }
     }
 }

@@ -10,7 +10,7 @@ import Foundation
 @Observable
 final class VisitChecklistStore {
     private static let storageKey = "visit_checklist_completed_ids"
-    private let userDefaults: UserDefaults
+    @ObservationIgnored private let userDefaults: UserDefaults
     var items: [VisitChecklistItem]
 
     var progress: Double {

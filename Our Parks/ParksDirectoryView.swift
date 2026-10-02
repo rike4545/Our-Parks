@@ -8,13 +8,20 @@
 import SwiftUI
 
 struct ParksDirectoryView: View {
-    let savedParks: SavedParksStore
-    let tripPlan: TripPlanStore
     let showPlanner: () -> Void
+    @Environment(SavedParksStore.self) private var savedParks
+    @Environment(TripPlanStore.self) private var tripPlan
+    @Environment(EasterEggStore.self) private var eggs
     @State private var searchText = ""
     @State private var selectedTag: ParkCategory?
     @State private var highlightedPark = CampaignContent.current.directoryParks.first
+    @State private var isWide = false
+    @State private var rainingEmoji: String?
     private let parks = CampaignContent.current.directoryParks
+
+    init(showPlanner: @escaping () -> Void) {
+        self.showPlanner = showPlanner
+    }
 
     private var filteredParks: [ParkDirectoryEntry] {
         parks.filter { park in
@@ -24,39 +31,43 @@ struct ParksDirectoryView: View {
         }
     }
 
+    private var secretPartner: CivicPartner? {
+        EasterEgg.partner(forSearch: searchText)
+    }
+
     var body: some View {
         NavigationStack {
-            GeometryReader { proxy in
-                let isWide = proxy.size.width >= 900
-                let columns = isWide
-                    ? [GridItem(.flexible(), spacing: 16), GridItem(.flexible(), spacing: 16)]
-                    : [GridItem(.flexible())]
+            ScrollView {
+                CenteredContent(maxWidth: isWide ? 1100 : 760) {
+                    VStack(alignment: .leading, spacing: 20) {
+                        if let secretPartner {
+                            CivicPartnerCard(partner: secretPartner)
+                                .transition(.scale(scale: 0.92).combined(with: .opacity))
+                        }
 
-                ScrollView {
-                    CenteredContent(maxWidth: isWide ? 1100 : 760) {
-                        VStack(alignment: .leading, spacing: 20) {
-                            if let highlightedPark {
-                                FeaturedDirectoryHero(park: highlightedPark)
-                            }
+                        if let highlightedPark {
+                            FeaturedDirectoryHero(park: highlightedPark)
+                        }
 
-                            let saved = savedParks.savedParks(from: parks)
-                            if saved.isEmpty == false {
-                                SavedParksStrip(
-                                    parks: saved,
-                                    selectedParkID: tripPlan.selectedParkID,
-                                    selectPark: { park in
-                                        highlightedPark = park
-                                        tripPlan.setPark(park)
-                                    }
-                                )
-                            }
+                        let saved = savedParks.savedParks(from: parks)
+                        if saved.isEmpty == false {
+                            SavedParksStrip(
+                                parks: saved,
+                                selectedParkID: tripPlan.selectedParkID,
+                                selectPark: { park in
+                                    highlightedPark = park
+                                    tripPlan.setPark(park)
+                                }
+                            )
+                        }
 
-                            VStack(alignment: .leading, spacing: 8) {
-                                Text("Find parks that match the spirit of the website and get lightweight visit guidance before you go.")
-                                    .font(.subheadline)
-                                    .foregroundStyle(ParkTheme.ink.opacity(0.75))
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Find parks that match the spirit of the website and get lightweight visit guidance before you go.")
+                                .font(.subheadline)
+                                .foregroundStyle(ParkTheme.ink.opacity(0.75))
 
-                                ScrollView(.horizontal, showsIndicators: false) {
+                            ScrollView(.horizontal) {
+                                GlassEffectContainer(spacing: 10) {
                                     HStack(spacing: 10) {
                                         FilterChip(title: "All", isSelected: selectedTag == nil) {
                                             selectedTag = nil
@@ -71,108 +82,148 @@ struct ParksDirectoryView: View {
                                     .padding(.vertical, 4)
                                 }
                             }
+                            .scrollIndicators(.hidden)
+                        }
 
-                            LazyVGrid(columns: columns, spacing: 16) {
-                                ForEach(filteredParks) { park in
-                                    NavigationLink {
-                                        ParkDetailView(
-                                            park: park,
-                                            isSaved: savedParks.isSaved(park),
-                                            savePark: { savedParks.toggle(park) },
-                                            planTrip: {
-                                                tripPlan.setPark(park)
-                                                showPlanner()
-                                            }
-                                        )
-                                    } label: {
-                                        ParkDirectoryCard(
-                                            park: park,
-                                            isSaved: savedParks.isSaved(park),
-                                            isSelectedForTrip: tripPlan.selectedParkID == park.stableID
-                                        )
-                                    }
-                                    .buttonStyle(.plain)
-                                    .simultaneousGesture(TapGesture().onEnded {
-                                        highlightedPark = park
-                                    })
+                        LazyVGrid(columns: columns, spacing: 16) {
+                            ForEach(filteredParks) { park in
+                                NavigationLink(value: park.stableID) {
+                                    ParkDirectoryCard(
+                                        park: park,
+                                        isSaved: savedParks.isSaved(park),
+                                        isSelectedForTrip: tripPlan.selectedParkID == park.stableID
+                                    )
                                 }
-                            }
-
-                            if filteredParks.isEmpty {
-                                ContentUnavailableView("No parks found", systemImage: "binoculars", description: Text("Try a different search or switch the category filter."))
-                                    .frame(maxWidth: .infinity)
-                                    .padding(.top, 32)
+                                .buttonStyle(.plain)
+                                .simultaneousGesture(TapGesture().onEnded {
+                                    highlightedPark = park
+                                })
                             }
                         }
-                        .padding(20)
+
+                        if filteredParks.isEmpty && secretPartner == nil {
+                            ContentUnavailableView.search(text: searchText)
+                                .frame(maxWidth: .infinity)
+                                .padding(.top, 32)
+                        }
                     }
+                    .padding(20)
+                    .animation(.smooth, value: secretPartner?.id)
                 }
+            }
+            .onGeometryChange(for: Bool.self) { proxy in
+                proxy.size.width >= 900
+            } action: { newValue in
+                isWide = newValue
             }
             .background(ParkTheme.background.ignoresSafeArea())
             .navigationTitle("Park Directory")
+            .navigationDestination(for: String.self) { parkID in
+                if let park = parks.first(where: { $0.stableID == parkID }) {
+                    ParkDetailView(
+                        park: park,
+                        planTrip: {
+                            tripPlan.setPark(park)
+                            showPlanner()
+                        }
+                    )
+                }
+            }
             .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search parks or regions")
+            .onChange(of: secretPartner?.id) { _, newID in
+                switch newID {
+                case CivicPartner.pizzaToThePolls.id:
+                    eggs.discover(.pizzaSearch)
+                    rainingEmoji = CivicPartner.pizzaToThePolls.emoji
+                case CivicPartner.rockTheVote.id:
+                    eggs.discover(.voteSearch)
+                    rainingEmoji = CivicPartner.rockTheVote.emoji
+                default:
+                    break
+                }
+            }
+            .sensoryFeedback(.success, trigger: secretPartner?.id) { _, newID in
+                newID != nil
+            }
+            .sensoryFeedback(.selection, trigger: selectedTag)
         }
+        .emojiRain($rainingEmoji)
+    }
+
+    private var columns: [GridItem] {
+        isWide
+            ? [GridItem(.flexible(), spacing: 16), GridItem(.flexible(), spacing: 16)]
+            : [GridItem(.flexible())]
     }
 }
 
 struct ParkDetailView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(SavedParksStore.self) private var savedParks
+    @State private var isWide = false
     let park: ParkDirectoryEntry
-    let isSaved: Bool
-    let savePark: () -> Void
     let planTrip: () -> Void
 
+    init(park: ParkDirectoryEntry, planTrip: @escaping () -> Void) {
+        self.park = park
+        self.planTrip = planTrip
+    }
+
     var body: some View {
-        GeometryReader { proxy in
-            let isWide = proxy.size.width >= 900
-
-            ScrollView {
-                CenteredContent(maxWidth: isWide ? 1100 : 760) {
-                    VStack(alignment: .leading, spacing: 20) {
-                        if isWide {
-                            HStack(alignment: .top, spacing: 20) {
-                                parkHero
-                                    .frame(maxWidth: .infinity)
-
-                                ParkDetailSidebar(
-                                    park: park,
-                                    isSaved: isSaved,
-                                    savePark: savePark,
-                                    planTrip: {
-                                        planTrip()
-                                        dismiss()
-                                    }
-                                )
-                                .frame(maxWidth: .infinity, alignment: .top)
-                            }
-                        } else {
+        ScrollView {
+            CenteredContent(maxWidth: isWide ? 1100 : 760) {
+                VStack(alignment: .leading, spacing: 20) {
+                    if isWide {
+                        HStack(alignment: .top, spacing: 20) {
                             parkHero
-
-                            ParkDetailSidebar(
-                                park: park,
-                                isSaved: isSaved,
-                                savePark: savePark,
-                                planTrip: {
-                                    planTrip()
-                                    dismiss()
-                                }
-                            )
-                        }
-
-                        Link(destination: park.websiteURL) {
-                            Label("Open on Our Parks", systemImage: "arrow.up.right.square.fill")
-                                .font(.headline)
                                 .frame(maxWidth: .infinity)
+
+                            sidebar
+                                .frame(maxWidth: .infinity, alignment: .top)
                         }
-                        .buttonStyle(HeroButtonStyle(fill: ParkTheme.ink, foreground: .white))
+                    } else {
+                        parkHero
+                        sidebar
                     }
-                    .padding(20)
+
+                    Link(destination: park.websiteURL) {
+                        Label("Open on Our Parks", systemImage: "arrow.up.right.square.fill")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(HeroButtonStyle(fill: ParkTheme.ink, foreground: .white))
                 }
+                .padding(20)
             }
+        }
+        .onGeometryChange(for: Bool.self) { proxy in
+            proxy.size.width >= 900
+        } action: { newValue in
+            isWide = newValue
         }
         .background(ParkTheme.background.ignoresSafeArea())
         .navigationTitle(park.name)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarPinnedTrailing) {
+                ShareLink(item: park.websiteURL, subject: Text(park.name), message: Text(park.summary)) {
+                    Label("Share \(park.name)", systemImage: "square.and.arrow.up")
+                }
+            }
+        }
+        .sensoryFeedback(.selection, trigger: savedParks.isSaved(park))
+    }
+
+    private var sidebar: some View {
+        ParkDetailSidebar(
+            park: park,
+            isSaved: savedParks.isSaved(park),
+            savePark: { savedParks.toggle(park) },
+            planTrip: {
+                planTrip()
+                dismiss()
+            }
+        )
     }
 
     private var parkHero: some View {
@@ -189,6 +240,7 @@ struct ParkDetailView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     Image(systemName: park.symbol)
                         .font(.system(size: 34))
+                        .accessibilityHidden(true)
                     Text(park.name)
                         .font(.system(.largeTitle, design: .rounded, weight: .black))
                     Text(park.region)
@@ -344,7 +396,7 @@ struct SavedParksStrip: View {
         VStack(alignment: .leading, spacing: 10) {
             SectionHeader(eyebrow: "Saved", title: "Keep a few parks handy")
 
-            ScrollView(.horizontal, showsIndicators: false) {
+            ScrollView(.horizontal) {
                 HStack(spacing: 10) {
                     ForEach(parks) { park in
                         Button(action: { selectPark(park) }) {
@@ -368,6 +420,7 @@ struct SavedParksStrip: View {
                 }
                 .padding(.vertical, 4)
             }
+            .scrollIndicators(.hidden)
         }
     }
 }
@@ -433,13 +486,17 @@ struct FilterChip: View {
                 .font(.subheadline.weight(.semibold))
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
-                .background(isSelected ? ParkTheme.ink : Color.white.opacity(0.55), in: Capsule())
                 .foregroundStyle(isSelected ? Color.white : ParkTheme.ink)
         }
         .buttonStyle(.plain)
+        .glassEffect(.regular.tint(isSelected ? ParkTheme.ink : nil).interactive(), in: .capsule)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
 #Preview {
-    ParksDirectoryView(savedParks: SavedParksStore(), tripPlan: TripPlanStore(), showPlanner: {})
+    ParksDirectoryView(showPlanner: {})
+        .environment(SavedParksStore())
+        .environment(TripPlanStore())
+        .environment(EasterEggStore())
 }
