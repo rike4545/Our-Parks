@@ -19,8 +19,8 @@ struct CivicPartner: Identifiable {
     let emoji: String
     let symbol: String
     let colors: [Color]
-    let primaryAction: ActionLink
-    let secondaryActions: [ActionLink]
+    let primaryAction: CivicLink
+    let secondaryActions: [CivicLink]
 
     static let pizzaToThePolls = CivicPartner(
         id: "polls.pizza",
@@ -30,7 +30,7 @@ struct CivicPartner: Identifiable {
         emoji: "🍕",
         symbol: "fork.knife.circle.fill",
         colors: [Color(red: 0.86, green: 0.27, blue: 0.18), Color(red: 0.98, green: 0.72, blue: 0.29)],
-        primaryAction: ActionLink(
+        primaryAction: CivicLink(
             title: "Visit polls.pizza",
             subtitle: "Report a long line or chip in for a delivery",
             symbol: "takeoutbag.and.cup.and.straw.fill",
@@ -47,20 +47,20 @@ struct CivicPartner: Identifiable {
         emoji: "🗳️",
         symbol: "checkmark.seal.fill",
         colors: [Color(red: 0.11, green: 0.16, blue: 0.36), Color(red: 0.83, green: 0.16, blue: 0.24)],
-        primaryAction: ActionLink(
+        primaryAction: CivicLink(
             title: "Register to vote",
             subtitle: "It takes about two minutes",
             symbol: "pencil.and.list.clipboard",
             url: URL(string: "https://www.rockthevote.org/how-to-vote/register-to-vote/")!
         ),
         secondaryActions: [
-            ActionLink(
+            CivicLink(
                 title: "Am I registered?",
                 subtitle: "Check your registration status",
                 symbol: "person.crop.circle.badge.checkmark",
                 url: URL(string: "https://www.rockthevote.org/how-to-vote/am-i-registered-to-vote/")!
             ),
-            ActionLink(
+            CivicLink(
                 title: "Get election reminders",
                 subtitle: "Never miss a deadline",
                 symbol: "bell.badge.fill",
@@ -70,12 +70,21 @@ struct CivicPartner: Identifiable {
     )
 }
 
+struct CivicLink: Identifiable {
+    let id = UUID()
+    let title: String
+    let subtitle: String
+    let symbol: String
+    let url: URL
+}
+
 // MARK: - Egg registry
 
 enum EasterEgg: String, CaseIterable, Identifiable {
     case pizzaSearch
     case voteSearch
-    case logoTaps
+    case logoHold
+    case legacySite
     case electionDay
     case checklistBonus
 
@@ -85,7 +94,8 @@ enum EasterEgg: String, CaseIterable, Identifiable {
         switch self {
         case .pizzaSearch: "Search the directory for your favorite food."
         case .voteSearch: "Search the directory for what democracy runs on."
-        case .logoTaps: "Some logos like to be tapped. A lot."
+        case .logoHold: "Press and hold the Our Parks logo."
+        case .legacySite: "Tap the Our Parks logo five times to visit the original campaign."
         case .electionDay: "Plan a trip for the first Tuesday after the first Monday in November."
         case .checklistBonus: "Finish every item on the stewardship checklist."
         }
