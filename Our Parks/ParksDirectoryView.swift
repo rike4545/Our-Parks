@@ -183,6 +183,9 @@ struct ParksDirectoryView: View {
                 case CivicPartner.rockTheVote.id:
                     eggs.discover(.voteSearch)
                     rainingEmoji = CivicPartner.rockTheVote.emoji
+                case CivicPartner.volunteerBlue.id:
+                    eggs.discover(.volunteerSearch)
+                    rainingEmoji = CivicPartner.volunteerBlue.emoji
                 default:
                     break
                 }

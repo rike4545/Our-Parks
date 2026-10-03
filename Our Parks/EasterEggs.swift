@@ -68,6 +68,23 @@ struct CivicPartner: Identifiable {
             )
         ]
     )
+
+    static let volunteerBlue = CivicPartner(
+        id: "mobilize.us/volunteerblue",
+        name: "Volunteer Blue",
+        tagline: "Find a way to show up near you.",
+        detail: "Volunteer Blue and Together We Elect list volunteer shifts, events, and petitions on Mobilize. Canvass, phone bank, write postcards, or join an event, from home or nearby.",
+        emoji: "💙",
+        symbol: "hand.raised.fill",
+        colors: [Color(red: 0.07, green: 0.25, blue: 0.62), Color(red: 0.27, green: 0.58, blue: 0.93)],
+        primaryAction: CivicLink(
+            title: "Find a volunteer shift",
+            subtitle: "Events and petitions near you on Mobilize",
+            symbol: "mappin.and.ellipse",
+            url: URL(string: "https://www.mobilize.us/volunteerblue/")!
+        ),
+        secondaryActions: []
+    )
 }
 
 struct CivicLink: Identifiable {
@@ -83,6 +100,7 @@ struct CivicLink: Identifiable {
 enum EasterEgg: String, CaseIterable, Identifiable {
     case pizzaSearch
     case voteSearch
+    case volunteerSearch
     case logoHold
     case legacySite
     case electionDay
@@ -94,6 +112,7 @@ enum EasterEgg: String, CaseIterable, Identifiable {
         switch self {
         case .pizzaSearch: "Search the directory for your favorite food."
         case .voteSearch: "Search the directory for what democracy runs on."
+        case .volunteerSearch: "Search the directory for a way to give your time."
         case .logoHold: "Press and hold the Our Parks logo."
         case .legacySite: "Tap the Our Parks logo five times to visit the original campaign."
         case .electionDay: "Plan a trip for the first Tuesday after the first Monday in November."
@@ -108,6 +127,9 @@ enum EasterEgg: String, CaseIterable, Identifiable {
 
         if ["pizza", "🍕", "slice", "pepperoni"].contains(where: { normalized.contains($0) }) {
             return .pizzaToThePolls
+        }
+        if ["volunteer", "canvass", "phone bank", "phonebank", "postcard", "mobilize", "💙"].contains(where: { normalized.contains($0) }) {
+            return .volunteerBlue
         }
         if ["vote", "voting", "ballot", "rock the", "register", "🗳"].contains(where: { normalized.contains($0) }) {
             return .rockTheVote
@@ -331,6 +353,7 @@ struct SecretTrailsSheet: View {
 
                     CivicPartnerCard(partner: .rockTheVote, headline: "Step one")
                     CivicPartnerCard(partner: .pizzaToThePolls, headline: "Step two")
+                    CivicPartnerCard(partner: .volunteerBlue, headline: "Step three")
 
                     VStack(alignment: .leading, spacing: 12) {
                         SectionHeader(
