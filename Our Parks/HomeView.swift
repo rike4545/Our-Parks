@@ -12,7 +12,8 @@ struct HomeView: View {
     @Environment(EasterEggStore.self) private var eggs
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hasAppeared = false
-    @State private var logoTapCount = 0
+    @State private var legacyTapCount = 0
+    @State private var showsLegacySite = false
     @State private var isShowingSecretTrails = false
     @State private var rainingEmoji: String?
 
@@ -20,59 +21,63 @@ struct HomeView: View {
         NavigationStack {
             ScrollView {
                 CenteredContent(maxWidth: 880) {
-                    VStack(alignment: .leading, spacing: 28) {
-                        HeroSection(campaign: campaign, onLogoTapped: registerLogoTap)
-                            .entrance(hasAppeared, offset: 18, startOpacity: 0.7)
-                        QuickActionsSection(actions: campaign.actions)
-                            .entrance(hasAppeared, offset: 24)
-                        FeaturedParksSection(parks: campaign.featuredParks)
-                            .entrance(hasAppeared, offset: 32)
-                        StewardshipSection(principles: campaign.principles)
-                            .entrance(hasAppeared, offset: 40)
-                        ImpactSection(stats: campaign.stats)
-                            .entrance(hasAppeared, offset: 48)
-                        ForestCampaignSection(campaign: campaign.forestCampaign)
-                            .entrance(hasAppeared, offset: 52)
-                        StorySection(campaign: campaign)
-                            .entrance(hasAppeared, offset: 56)
-                        SocialSection(campaign: campaign)
-                            .entrance(hasAppeared, offset: 64)
+                    Group {
+                        if showsLegacySite {
+                            LegacySiteHome(
+                                exitLegacyMode: {
+                                    withAnimation(.spring(response: 0.55, dampingFraction: 0.88)) {
+                                        showsLegacySite = false
+                                        legacyTapCount = 0
+                                    }
+                                }
+                            )
+                            .transition(.asymmetric(insertion: .opacity.combined(with: .scale(scale: 0.98)), removal: .opacity))
+                        } else {
+                            VStack(alignment: .leading, spacing: 28) {
+                                HeroSection(
+                                    campaign: campaign,
+                                    onBrandTap: registerLegacyTap,
+                                    onBrandLongPress: revealSecretTrails
+                                )
+                                .entrance(hasAppeared, offset: 18, startOpacity: 0.7)
+                                QuickActionsSection(actions: campaign.actions)
+                                    .entrance(hasAppeared, offset: 24)
+                                FeaturedParksSection(parks: campaign.featuredParks)
+                                    .entrance(hasAppeared, offset: 32)
+                                StewardshipSection(principles: campaign.principles)
+                                    .entrance(hasAppeared, offset: 40)
+                                ImpactSection(stats: campaign.stats)
+                                    .entrance(hasAppeared, offset: 48)
+                                StorySection(campaign: campaign)
+                                    .entrance(hasAppeared, offset: 56)
+                            }
+                        }
                     }
                     .padding(.horizontal, 20)
                     .padding(.vertical, 24)
                 }
             }
-            .background(ParkTheme.background.ignoresSafeArea())
+            .background((showsLegacySite ? LegacyParkTheme.background : ParkTheme.background).ignoresSafeArea())
             .navigationTitle("Our Parks")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarPinnedTrailing) {
                     ShareLink(
-                        item: URL(string: "https://ourparks.org/")!,
-                        subject: Text("Our Parks"),
-                        message: Text(campaign.title)
+                        item: "Our Parks: \(campaign.title)",
+                        subject: Text("Our Parks")
                     ) {
                         Label("Share Our Parks", systemImage: "square.and.arrow.up")
-                    }
-                }
-
-                ToolbarOverflowMenu {
-                    Link(destination: URL(string: "https://ourparks.org/")!) {
-                        Label("Open ourparks.org", systemImage: "safari")
-                    }
-                    Link(destination: URL(string: "https://ourparks.org/attacks")!) {
-                        Label("Policy attacks", systemImage: "exclamationmark.shield")
-                    }
-                    Link(destination: URL(string: "https://ourparks.org/contact")!) {
-                        Label("Contact the movement", systemImage: "paperplane")
                     }
                 }
             }
             .sheet(isPresented: $isShowingSecretTrails) {
                 SecretTrailsSheet()
             }
-            .sensoryFeedback(.impact(weight: .light), trigger: logoTapCount) { _, newValue in
+            .sensoryFeedback(.impact(weight: .light), trigger: legacyTapCount) { _, newValue in
                 newValue > 0
+            }
+            .sensoryFeedback(.success, trigger: showsLegacySite) { _, newValue in
+                newValue
             }
             .sensoryFeedback(.success, trigger: isShowingSecretTrails) { _, newValue in
                 newValue
@@ -87,12 +92,19 @@ struct HomeView: View {
         .emojiRain($rainingEmoji)
     }
 
-    private func registerLogoTap() {
-        logoTapCount += 1
-        guard logoTapCount >= 5 else { return }
+    private func registerLegacyTap() {
+        legacyTapCount += 1
 
-        logoTapCount = 0
-        eggs.discover(.logoTaps)
+        guard legacyTapCount >= 5 else { return }
+
+        eggs.discover(.legacySite)
+        withAnimation(.spring(response: 0.55, dampingFraction: 0.86)) {
+            showsLegacySite = true
+        }
+    }
+
+    private func revealSecretTrails() {
+        eggs.discover(.logoHold)
         rainingEmoji = CivicPartner.pizzaToThePolls.emoji
         isShowingSecretTrails = true
     }

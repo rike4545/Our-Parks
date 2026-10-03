@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "legacy_arches.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

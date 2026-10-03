@@ -23,6 +23,10 @@ struct ContentView: View {
             Tab("Planner", systemImage: "checklist", value: .planner) {
                 VisitPlannerView()
             }
+
+            Tab("Discounts", systemImage: "ticket.fill", value: .discounts) {
+                DiscountsView()
+            }
         }
         .tabBarMinimizeBehavior(.onScrollDown)
         .tint(ParkTheme.moss)

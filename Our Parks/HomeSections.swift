@@ -9,24 +9,19 @@ import SwiftUI
 
 struct HeroSection: View {
     let campaign: CampaignContent
-    var onLogoTapped: () -> Void = {}
+    var onBrandTap: () -> Void = {}
+    var onBrandLongPress: () -> Void = {}
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             HStack {
-                AsyncImage(url: campaign.logoURL) { image in
-                    image
-                        .resizable()
-                        .scaledToFit()
-                } placeholder: {
-                    ProgressView()
-                        .tint(ParkTheme.moss)
-                }
+                BrandMark()
                 .frame(width: 58, height: 58)
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .contentShape(.rect(cornerRadius: 16))
-                .onTapGesture(perform: onLogoTapped)
-                .accessibilityLabel("Our Parks logo")
+                .onTapGesture(perform: onBrandTap)
+                .onLongPressGesture(minimumDuration: 0.8, perform: onBrandLongPress)
+                .accessibilityAddTraits(.isButton)
 
                 Text("OUR PARKS")
                     .font(.caption.weight(.bold))
@@ -35,7 +30,7 @@ struct HeroSection: View {
 
                 Spacer()
 
-                Label("Native companion", systemImage: "sparkles")
+                Label("Field companion", systemImage: "sparkles")
                     .font(.caption.weight(.semibold))
                     .padding(.horizontal, 10)
                     .padding(.vertical, 7)
@@ -59,25 +54,23 @@ struct HeroSection: View {
             GlassEffectContainer(spacing: 10) {
                 HStack(spacing: 10) {
                     MetricPill(value: "6", label: "practices")
-                    MetricPill(value: "3", label: "tabs")
+                    MetricPill(value: "4", label: "tabs")
                     MetricPill(value: "311M+", label: "visits")
                 }
             }
 
             HStack(spacing: 12) {
-                Link(destination: campaign.actions[0].url) {
-                    Label("Take the Pledge", systemImage: "heart.fill")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
+                ForEach(Array(campaign.actions.prefix(2))) { action in
+                    HStack {
+                        Label(action.title, systemImage: action.symbol)
+                            .font(.headline)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .padding(.vertical, 14)
+                    .padding(.horizontal, 16)
+                    .background(action.title == "Find Your Park" ? ParkTheme.ink : ParkTheme.sand, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .foregroundStyle(action.title == "Find Your Park" ? .white : ParkTheme.ink)
                 }
-                .buttonStyle(HeroButtonStyle(fill: ParkTheme.ink, foreground: .white))
-
-                Link(destination: campaign.actions[1].url) {
-                    Label("Find a Park", systemImage: "binoculars.fill")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(HeroButtonStyle(fill: ParkTheme.sand, foreground: ParkTheme.ink))
             }
         }
         .padding(24)
@@ -122,35 +115,33 @@ struct QuickActionsSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            SectionHeader(eyebrow: "Act", title: "Bring the website’s action paths into the app")
+            SectionHeader(eyebrow: "Prepare", title: "Keep the essentials close before each visit")
 
             ForEach(actions) { action in
-                Link(destination: action.url) {
-                    HStack(spacing: 14) {
-                        Image(systemName: action.symbol)
-                            .font(.title3)
-                            .foregroundStyle(ParkTheme.rust)
-                            .frame(width: 42, height: 42)
-                            .background(Color.white.opacity(0.8), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                HStack(spacing: 14) {
+                    Image(systemName: action.symbol)
+                        .font(.title3)
+                        .foregroundStyle(ParkTheme.rust)
+                        .frame(width: 42, height: 42)
+                        .background(Color.white.opacity(0.8), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
 
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(action.title)
-                                .font(.headline)
-                                .foregroundStyle(ParkTheme.ink)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(action.title)
+                            .font(.headline)
+                            .foregroundStyle(ParkTheme.ink)
 
-                            Text(action.subtitle)
-                                .font(.subheadline)
-                                .foregroundStyle(ParkTheme.ink.opacity(0.7))
-                        }
-
-                        Spacer()
-
-                        Image(systemName: "arrow.up.right")
-                            .foregroundStyle(ParkTheme.moss)
+                        Text(action.subtitle)
+                            .font(.subheadline)
+                            .foregroundStyle(ParkTheme.ink.opacity(0.7))
                     }
-                    .padding(16)
-                    .background(ParkCardBackground())
+
+                    Spacer()
+
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundStyle(ParkTheme.moss)
                 }
+                .padding(16)
+                .background(ParkCardBackground())
             }
         }
     }
@@ -161,7 +152,7 @@ struct FeaturedParksSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            SectionHeader(eyebrow: "Explore", title: "Featured parks from the movement")
+            SectionHeader(eyebrow: "Explore", title: "Featured landscapes to start with")
 
             ScrollView(.horizontal) {
                 LazyHStack(spacing: 14) {
@@ -183,7 +174,7 @@ struct FeaturedParksSection: View {
                         .padding(18)
                         .frame(width: 156, height: 204)
                         .background(
-                            RemoteParkImage(url: park.imageURL, colors: park.colors)
+                            ParkLandscapeArt(colors: park.colors, symbol: park.symbol)
                                 .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
                         )
                         .overlay(alignment: .topLeading) {
@@ -223,7 +214,7 @@ struct StewardshipSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            SectionHeader(eyebrow: "Visit Wisely", title: "Responsible practices the site emphasizes")
+            SectionHeader(eyebrow: "Visit Wisely", title: "Responsible practices for better trips")
 
             LazyVGrid(columns: columns, spacing: 14) {
                 ForEach(principles) { principle in
@@ -284,152 +275,6 @@ struct ImpactSection: View {
     }
 }
 
-struct ForestCampaignSection: View {
-    let campaign: ForestCampaign
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            SectionHeader(eyebrow: campaign.eyebrow, title: campaign.title)
-
-            VStack(alignment: .leading, spacing: 16) {
-                AsyncImage(url: campaign.heroImageURL) { phase in
-                    switch phase {
-                    case let .success(image):
-                        image
-                            .resizable()
-                            .scaledToFill()
-                    case .failure, .empty:
-                        LinearGradient(
-                            colors: [ParkTheme.ink, ParkTheme.moss, ParkTheme.rust.opacity(0.9)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                        .overlay(alignment: .bottomLeading) {
-                            VStack(alignment: .leading, spacing: 8) {
-                                Text("SAVEUSFS")
-                                    .font(.caption.weight(.heavy))
-                                    .tracking(2)
-                                Text("Our forests are being taken.")
-                                    .font(.title2.weight(.black))
-                            }
-                            .foregroundStyle(.white)
-                            .padding(18)
-                        }
-                    @unknown default:
-                        EmptyView()
-                    }
-                }
-                .frame(height: 190)
-                .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 26, style: .continuous)
-                        .stroke(Color.white.opacity(0.2), lineWidth: 1)
-                )
-
-                Text(campaign.subtitle)
-                    .font(.headline)
-                    .foregroundStyle(.white)
-
-                Text(campaign.urgencyLine)
-                    .font(.subheadline)
-                    .foregroundStyle(.white.opacity(0.82))
-
-                HStack(spacing: 10) {
-                    ForEach(campaign.metrics) { metric in
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(metric.value)
-                                .font(.title3.weight(.heavy))
-                                .foregroundStyle(.white)
-                            Text(metric.label.uppercased())
-                                .font(.caption2.weight(.bold))
-                                .tracking(1.3)
-                                .foregroundStyle(ParkTheme.sand.opacity(0.92))
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(12)
-                        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    }
-                }
-
-                VStack(spacing: 10) {
-                    ForEach(campaign.developments) { development in
-                        HStack(alignment: .top, spacing: 12) {
-                            Image(systemName: "pine.tree.fill")
-                                .font(.headline)
-                                .foregroundStyle(ParkTheme.sand)
-                                .padding(.top, 2)
-
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(development.title)
-                                    .font(.headline)
-                                    .foregroundStyle(.white)
-
-                                Text(development.detail)
-                                    .font(.footnote)
-                                    .foregroundStyle(.white.opacity(0.76))
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(14)
-                        .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    }
-                }
-
-                VStack(spacing: 10) {
-                    ForEach(campaign.actionLinks) { action in
-                        Link(destination: action.url) {
-                            HStack(spacing: 12) {
-                                Image(systemName: action.symbol)
-                                    .foregroundStyle(ParkTheme.ink)
-                                    .frame(width: 40, height: 40)
-                                    .background(ParkTheme.sand, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(action.title)
-                                        .font(.headline)
-                                        .foregroundStyle(.white)
-
-                                    Text(action.subtitle)
-                                        .font(.subheadline)
-                                        .foregroundStyle(.white.opacity(0.74))
-                                }
-
-                                Spacer()
-
-                                Image(systemName: "arrow.up.right")
-                                    .foregroundStyle(ParkTheme.sand)
-                            }
-                            .padding(14)
-                            .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                        }
-                    }
-                }
-            }
-            .padding(20)
-            .background(
-                RoundedRectangle(cornerRadius: 30, style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: [
-                                Color(red: 0.09, green: 0.15, blue: 0.13),
-                                Color(red: 0.13, green: 0.22, blue: 0.17),
-                                Color(red: 0.20, green: 0.18, blue: 0.12)
-                            ],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 30, style: .continuous)
-                    .stroke(Color.white.opacity(0.08), lineWidth: 1)
-            )
-            .shadow(color: Color.black.opacity(0.16), radius: 20, y: 12)
-        }
-    }
-}
-
 struct StorySection: View {
     let campaign: CampaignContent
 
@@ -446,30 +291,15 @@ struct StorySection: View {
                     .foregroundStyle(.white)
             }
 
-            Text("The website introduces the cause. This app extends it by keeping the most useful pieces close at hand: featured parks, responsible visitation guidance, the movement’s origin story, and fast paths back into action.")
+            Text("This app keeps the useful pieces close at hand: featured parks, responsible visitation guidance, trip prep, and simple reminders that help each visit leave less impact behind.")
                 .font(.body)
                 .foregroundStyle(.white.opacity(0.82))
 
-            Text("That keeps the experience feeling like the same organization in a native format, instead of a generic app that just happens to share the name.")
+            Text("The goal is straightforward: make the next visit easier to plan and gentler on the places people came to see.")
                 .font(.body.weight(.medium))
                 .foregroundStyle(.white)
 
-            AsyncImage(url: campaign.altNPSLogoURL) { phase in
-                switch phase {
-                case let .success(image):
-                    image
-                        .resizable()
-                        .scaledToFit()
-                case .failure, .empty:
-                    Label("AltNPS", systemImage: "tree.fill")
-                        .font(.title3.weight(.bold))
-                        .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                @unknown default:
-                    EmptyView()
-                }
-            }
+            BrandStoryMark()
             .frame(height: 120)
             .padding(.top, 6)
         }
@@ -485,44 +315,6 @@ struct StorySection: View {
                 .padding(20)
         }
         .foregroundStyle(.white)
-    }
-}
-
-struct SocialSection: View {
-    let campaign: CampaignContent
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            SectionHeader(eyebrow: "Stay Connected", title: "Use the same social channels as the website")
-
-            ForEach(campaign.socialLinks) { link in
-                Link(destination: link.url) {
-                    HStack(spacing: 14) {
-                        Image(systemName: link.symbol)
-                            .font(.system(size: 28))
-                            .foregroundStyle(.white)
-                            .frame(width: 54, height: 54)
-                            .background(link.title == "Facebook" ? ParkTheme.ink : ParkTheme.rust, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(link.title)
-                                .font(.headline)
-                                .foregroundStyle(ParkTheme.ink)
-                            Text(link.subtitle)
-                                .font(.subheadline)
-                                .foregroundStyle(ParkTheme.ink.opacity(0.72))
-                        }
-
-                        Spacer()
-
-                        Image(systemName: "arrow.up.right")
-                            .foregroundStyle(ParkTheme.moss)
-                    }
-                    .padding(16)
-                    .background(ParkCardBackground())
-                }
-            }
-        }
     }
 }
 
@@ -565,6 +357,44 @@ struct SectionHeader: View {
     }
 }
 
+struct BrandMark: View {
+    var body: some View {
+        Image("BrandMark")
+            .resizable()
+            .scaledToFit()
+            .accessibilityLabel("Our Parks")
+    }
+}
+
+struct BrandStoryMark: View {
+    var body: some View {
+        HStack(spacing: 16) {
+            BrandMark()
+                .frame(width: 84, height: 84)
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text("OUR PARKS")
+                    .font(.headline.weight(.heavy))
+                    .tracking(2)
+                    .foregroundStyle(.white)
+
+                Text("Public lands, responsible visits, and trip prep in one field companion.")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.white.opacity(0.78))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 0)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .background(Color.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+}
+
 struct ParkCardBackground: View {
     var cornerRadius: CGFloat = 24
 
@@ -579,25 +409,42 @@ struct ParkCardBackground: View {
     }
 }
 
-struct RemoteParkImage: View {
-    let url: URL
+struct ParkLandscapeArt: View {
     let colors: [Color]
+    let symbol: String
 
     var body: some View {
-        AsyncImage(url: url) { image in
-            image
-                .resizable()
-                .scaledToFill()
-        } placeholder: {
-            LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
+        GeometryReader { proxy in
+            let shortSide = min(proxy.size.width, proxy.size.height)
+
+            ZStack {
+                LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
+
+                Circle()
+                    .fill(Color.white.opacity(0.2))
+                    .frame(width: shortSide * 1.15, height: shortSide * 1.15)
+                    .offset(x: proxy.size.width * 0.22, y: -proxy.size.height * 0.28)
+
+                Image(systemName: "mountain.2.fill")
+                    .font(.system(size: shortSide * 0.58, weight: .bold))
+                    .foregroundStyle(Color.white.opacity(0.28))
+                    .offset(x: -proxy.size.width * 0.18, y: proxy.size.height * 0.12)
+
+                Image(systemName: symbol)
+                    .font(.system(size: shortSide * 0.3, weight: .semibold))
+                    .foregroundStyle(Color.white.opacity(0.92))
+                    .offset(x: proxy.size.width * 0.22, y: proxy.size.height * 0.22)
+            }
+            .frame(width: proxy.size.width, height: proxy.size.height)
+            .overlay {
+                LinearGradient(
+                    colors: [Color.black.opacity(0.1), Color.black.opacity(0.4)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            }
         }
-        .overlay {
-            LinearGradient(
-                colors: [Color.black.opacity(0.1), Color.black.opacity(0.4)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-        }
+        .clipped()
         .accessibilityHidden(true)
     }
 }
