@@ -51,7 +51,6 @@ struct VisitPlannerView: View {
             }
             .background(ParkTheme.background.ignoresSafeArea())
             .navigationTitle("Visit Planner")
-            .toolbarMinimizeBehavior(.onScrollDown, for: .navigationBar)
             .confirmationDialog("Reset your checklist?", isPresented: $isConfirmingReset, titleVisibility: .visible) {
                 Button("Reset Checklist", role: .destructive) {
                     checklist.reset()
@@ -245,7 +244,7 @@ struct TripPlanCard: View {
 
                 DatePicker(
                     "Target visit date",
-                    selection: Binding(get: { targetDate }, set: onDateChanged),
+                    selection: Binding(get: { targetDate }, set: { onDateChanged($0) }),
                     in: Date.now...,
                     displayedComponents: .date
                 )
@@ -272,7 +271,7 @@ struct TripPlanCard: View {
                     }
                 }
 
-                TextEditor(text: Binding(get: { notes }, set: onNotesChanged))
+                TextEditor(text: Binding(get: { notes }, set: { onNotesChanged($0) }))
                     .scrollContentBackground(.hidden)
                     .frame(minHeight: 120)
                     .padding(12)
