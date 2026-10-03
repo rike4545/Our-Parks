@@ -95,6 +95,8 @@ struct Our_ParksTests {
         #expect(EasterEgg.partner(forSearch: "register")?.id == CivicPartner.rockTheVote.id)
         #expect(EasterEgg.partner(forSearch: "Volunteer")?.id == CivicPartner.volunteerBlue.id)
         #expect(EasterEgg.partner(forSearch: "phone bank")?.id == CivicPartner.volunteerBlue.id)
+        #expect(EasterEgg.partner(forSearch: "donate")?.id == CivicPartner.actBlue.id)
+        #expect(EasterEgg.partner(forSearch: "ActBlue")?.id == CivicPartner.actBlue.id)
         #expect(EasterEgg.partner(forSearch: "Zion") == nil)
         #expect(EasterEgg.partner(forSearch: "") == nil)
     }
