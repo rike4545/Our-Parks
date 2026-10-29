@@ -40,10 +40,20 @@ struct HomeView: View {
                                     onBrandLongPress: revealSecretTrails
                                 )
                                 .entrance(hasAppeared, offset: 18, startOpacity: 0.7)
-                                QuickActionsSection(actions: campaign.actions)
-                                    .entrance(hasAppeared, offset: 24)
-                                FeaturedParksSection(parks: campaign.featuredParks)
-                                    .entrance(hasAppeared, offset: 32)
+                                ViewThatFits(in: .horizontal) {
+                                    HStack(alignment: .top, spacing: 24) {
+                                        QuickActionsSection(actions: campaign.actions)
+                                            .frame(maxWidth: .infinity, alignment: .topLeading)
+                                        FeaturedParksSection(parks: campaign.featuredParks)
+                                            .frame(maxWidth: .infinity, alignment: .topLeading)
+                                    }
+                                    VStack(alignment: .leading, spacing: 28) {
+                                        QuickActionsSection(actions: campaign.actions)
+                                        FeaturedParksSection(parks: campaign.featuredParks)
+                                    }
+                                }
+                                .entrance(hasAppeared, offset: 24)
+                                AdMobNativeAdSection()
                                 StewardshipSection(principles: campaign.principles)
                                     .entrance(hasAppeared, offset: 40)
                                 ImpactSection(stats: campaign.stats)
