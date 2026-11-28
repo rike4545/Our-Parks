@@ -21,7 +21,38 @@ enum AdMobConfiguration {
 }
 
 struct AdMobBannerSection: View {
+    private var consent = AdConsentGate.shared
+    private var removeAds = RemoveAdsStore.shared
+
     var body: some View {
+        // No ad request before consent allows it, and none after Remove Ads.
+        if !removeAds.isAdFree {
+            VStack(spacing: 8) {
+                if consent.canRequestAds {
+                    banner
+                }
+                supportRow
+            }
+        }
+    }
+
+    /// Remove Ads, Restore Purchase and (where Google requires it) Ad Privacy Choices.
+    private var supportRow: some View {
+        HStack(spacing: 16) {
+            Button(removeAds.displayPrice.map { "Remove Ads – \($0)" } ?? "Remove Ads") {
+                Task { await removeAds.purchase() }
+            }
+            .disabled(removeAds.product == nil || removeAds.isPurchasing)
+            Button("Restore") {
+                Task { await removeAds.restore() }
+            }
+            .disabled(removeAds.isPurchasing)
+            AdPrivacyChoicesButton()
+        }
+        .font(.caption)
+    }
+
+    private var banner: some View {
         GeometryReader { proxy in
             let width = max(proxy.size.width, 320)
             let adSize = largeAnchoredAdaptiveBanner(width: width)

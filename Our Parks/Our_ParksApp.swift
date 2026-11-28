@@ -15,9 +15,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     ) -> Bool {
         let appID = Bundle.main.object(forInfoDictionaryKey: "GADApplicationIdentifier") as? String
 
-        if let appID, !appID.isEmpty {
-            MobileAds.shared.start()
-        } else {
+        // Mobile Ads starts in AdConsentGate, after Google's consent form.
+        if appID == nil || appID?.isEmpty == true {
             assertionFailure("Missing GADApplicationIdentifier in Info.plist")
         }
 
@@ -38,6 +37,13 @@ struct Our_ParksApp: App {
                 .environment(savedParks)
                 .environment(tripPlan)
                 .environment(easterEggs)
+                .removeAdsSupportPrompts()
+                .task {
+                    await RemoveAdsStore.shared.load()
+                    await AdConsentGate.shared.gatherConsentAndStartAds(
+                        skipAds: RemoveAdsStore.shared.isAdFree
+                    )
+                }
         }
     }
 }
