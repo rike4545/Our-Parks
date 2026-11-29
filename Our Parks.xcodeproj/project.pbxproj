@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		93EAE5602F8490750092C657 /* GoogleMobileAds in Frameworks */ = {isa = PBXBuildFile; productRef = 93EAE55F2F8490750092C657 /* GoogleMobileAds */; };
+		F0E03CF2C40AFB33D23E7151 /* InMobiAdapterTarget in Frameworks */ = {isa = PBXBuildFile; productRef = 5368F262FF1C9268FB3B664F /* InMobiAdapterTarget */; };
 		52D1655BDADABABA54E799C9 /* UnityAdapterTarget in Frameworks */ = {isa = PBXBuildFile; productRef = 58807692909D218B24F23987 /* UnityAdapterTarget */; };
 		93EAE5632F8490E40092C657 /* FirebaseAILogic in Frameworks */ = {isa = PBXBuildFile; productRef = 93EAE5622F8490E40092C657 /* FirebaseAILogic */; };
 		93EAE5652F8490E40092C657 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = 93EAE5642F8490E40092C657 /* FirebaseAnalytics */; };
@@ -65,6 +66,7 @@
 				93EAE5632F8490E40092C657 /* FirebaseAILogic in Frameworks */,
 				93EAE5692F8490E40092C657 /* FirebaseAnalyticsIdentitySupport in Frameworks */,
 				93EAE5602F8490750092C657 /* GoogleMobileAds in Frameworks */,
+				F0E03CF2C40AFB33D23E7151 /* InMobiAdapterTarget in Frameworks */,
 				52D1655BDADABABA54E799C9 /* UnityAdapterTarget in Frameworks */,
 				93EAE56B2F8490E40092C657 /* FirebaseCrashlytics in Frameworks */,
 				93EAE5652F8490E40092C657 /* FirebaseAnalytics in Frameworks */,
@@ -130,6 +132,7 @@
 			name = "Our Parks";
 			packageProductDependencies = (
 				93EAE55F2F8490750092C657 /* GoogleMobileAds */,
+				5368F262FF1C9268FB3B664F /* InMobiAdapterTarget */,
 				58807692909D218B24F23987 /* UnityAdapterTarget */,
 				93EAE5622F8490E40092C657 /* FirebaseAILogic */,
 				93EAE5642F8490E40092C657 /* FirebaseAnalytics */,
@@ -221,6 +224,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				93EAE55E2F8490750092C657 /* XCRemoteSwiftPackageReference "swift-package-manager-google-mobile-ads" */,
+				C0D7762A3456E5E3D39240B4 /* XCRemoteSwiftPackageReference "googleads-mobile-ios-mediation-inmobi" */,
 				E0415B96AE92EB3F1D166281 /* XCRemoteSwiftPackageReference "googleads-mobile-ios-mediation-unity" */,
 				93EAE5612F8490E40092C657 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 			);
@@ -455,6 +459,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
+				OTHER_LDFLAGS = "-ObjC";
 			};
 			name = Debug;
 		};
@@ -494,6 +499,7 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
+				OTHER_LDFLAGS = "-ObjC";
 			};
 			name = Release;
 		};
@@ -647,6 +653,14 @@
 				kind = branch;
 			};
 		};
+		C0D7762A3456E5E3D39240B4 /* XCRemoteSwiftPackageReference "googleads-mobile-ios-mediation-inmobi" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/googleads/googleads-mobile-ios-mediation-inmobi.git";
+			requirement = {
+				branch = main;
+				kind = branch;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -684,6 +698,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = E0415B96AE92EB3F1D166281 /* XCRemoteSwiftPackageReference "googleads-mobile-ios-mediation-unity" */;
 			productName = UnityAdapterTarget;
+		};
+		5368F262FF1C9268FB3B664F /* InMobiAdapterTarget */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C0D7762A3456E5E3D39240B4 /* XCRemoteSwiftPackageReference "googleads-mobile-ios-mediation-inmobi" */;
+			productName = InMobiAdapterTarget;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
