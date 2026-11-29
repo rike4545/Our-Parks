@@ -27,9 +27,10 @@ struct LegacySiteHome: View {
     ]
 
     private let stats = [
-        ImpactStat(value: "311,985,998", label: "Recreation visits in 2022"),
-        ImpactStat(value: "1,358,946,990", label: "Recreation visitor hours in 2022"),
-        ImpactStat(value: "15,703,311,966", label: "Recreation visits since 1904")
+        // NPS visitation release, March 13, 2026 (calendar year 2025).
+        ImpactStat(value: "323,014,305", label: "Recreation visits in 2025"),
+        ImpactStat(value: "1,386,749,187", label: "Recreation visitor hours in 2025"),
+        ImpactStat(value: "13,016,577", label: "Overnight stays in 2025")
     ]
 
     private let shopURL = URL(string: "https://shop.ourparks.org/")!

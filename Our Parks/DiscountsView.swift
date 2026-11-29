@@ -111,9 +111,9 @@ private struct FreeEntryDaysCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            SectionHeader(eyebrow: "Fee-Free Days", title: "Official National Park Service entrance-free dates")
+            SectionHeader(eyebrow: "Fee-Free Days", title: "2026 National Park Service entrance-free dates")
 
-            Text("These dates waive entrance fees at fee-charging national park sites, though timed-entry or reservation fees can still apply.")
+            Text("On these dates, U.S. citizens and residents enter fee-charging national park sites free. Camping, reservation and timed-entry fees still apply. The Park Service hasn't posted its 2027 dates yet.")
                 .font(.subheadline)
                 .foregroundStyle(ParkTheme.ink.opacity(0.72))
 
@@ -258,8 +258,8 @@ private struct DiscountsContent {
                     DiscountOffer(
                         title: "America the Beautiful Annual Pass",
                         subtitle: "One annual pass for national parks and federal recreation lands.",
-                        detail: "$80 official annual pass for U.S. residents and visitors planning multiple fee-based park trips.",
-                        badge: "$80 annual",
+                        detail: "$80 a year for U.S. citizens and residents. Since January 1, 2026, nonresidents pay $250 for the annual pass.",
+                        badge: "$80 residents",
                         code: nil,
                         linkTitle: "Open USGS pass store",
                         url: URL(string: "https://store.usgs.gov/pass")!
