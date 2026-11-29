@@ -13,6 +13,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil
     ) -> Bool {
+        FirebaseBootstrap.configureIfAvailable()
         let appID = Bundle.main.object(forInfoDictionaryKey: "GADApplicationIdentifier") as? String
 
         // Mobile Ads starts in AdConsentGate, after Google's consent form.
