@@ -51,7 +51,6 @@ struct VisitPlannerView: View {
             }
             .background(ParkTheme.background.ignoresSafeArea())
             .navigationTitle("Visit Planner")
-            .toolbarMinimizeBehavior(.onScrollDown, for: .navigationBar)
             .confirmationDialog("Reset your checklist?", isPresented: $isConfirmingReset, titleVisibility: .visible) {
                 Button("Reset Checklist", role: .destructive) {
                     checklist.reset()
