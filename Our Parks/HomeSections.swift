@@ -30,7 +30,7 @@ struct HeroSection: View {
 
                 Spacer()
 
-                Label("Field companion", systemImage: "sparkles")
+                Label("Field companion", systemImage: "binoculars")
                     .font(.caption.weight(.semibold))
                     .padding(.horizontal, 10)
                     .padding(.vertical, 7)
@@ -54,8 +54,8 @@ struct HeroSection: View {
             GlassEffectContainer(spacing: 10) {
                 HStack(spacing: 10) {
                     MetricPill(value: "6", label: "practices")
-                    MetricPill(value: "4", label: "tabs")
-                    MetricPill(value: "311M+", label: "visits")
+                    // National Park Service, 2025 recreation visits (323,014,305), released March 13, 2026.
+                    MetricPill(value: "323M", label: "park visits in 2025")
                 }
             }
 
@@ -326,9 +326,8 @@ struct MetricPill: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value)
                 .font(.headline.weight(.heavy))
-            Text(label.uppercased())
-                .font(.caption2.weight(.bold))
-                .tracking(1.2)
+            Text(label)
+                .font(.caption.weight(.semibold))
                 .foregroundStyle(ParkTheme.ink.opacity(0.62))
         }
         .padding(.horizontal, 12)
