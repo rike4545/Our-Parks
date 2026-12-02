@@ -249,5 +249,7 @@
 			<string>4dzt52r2t5.skadnetwork</string>
 		</dict>
 	</array>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>Alt Parks uses this to show ads that are more relevant to you. You can change this at any time in iOS Settings.</string>
 </dict>
 </plist>
