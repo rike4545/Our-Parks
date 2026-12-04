@@ -54,14 +54,13 @@ struct AdMobBannerSection: View {
 
     private var banner: some View {
         GeometryReader { proxy in
-            let width = max(proxy.size.width, 320)
-            let adSize = largeAnchoredAdaptiveBanner(width: width)
+            let adSize = AdSizeBanner
 
             AdaptiveBannerView(adSize: adSize)
                 .frame(width: adSize.size.width, height: adSize.size.height)
                 .frame(maxWidth: .infinity)
         }
-        .frame(height: 100)
+        .frame(height: AdSizeBanner.size.height)
     }
 }
 
